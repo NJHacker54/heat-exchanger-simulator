@@ -105,50 +105,131 @@ with st.sidebar:
 # ---------------------------------------------------------------------
 # ENGINEERING SCHEMATIC
 # ---------------------------------------------------------------------
-def exchanger_schematic():
-    fig = go.Figure()
-    # outer pipe shell
-    fig.add_shape(type="rect", x0=0.8, x1=9.2, y0=1.05, y1=3.0,
-                 line=dict(color="#64748b", width=3), fillcolor="#e9eef5")
-    # inner tube
-    fig.add_shape(type="rect", x0=0.8, x1=9.2, y0=1.72, y1=2.33,
-                 line=dict(color="#52647b", width=2), fillcolor="#d9e3ef")
-    # fluid zones
-    fig.add_shape(type="rect", x0=0.84, x1=9.16, y0=1.78, y1=2.27,
-                 line=dict(width=0), fillcolor="#f8b4a8")
-    # annulus top and bottom coloured bands
-    fig.add_shape(type="rect", x0=0.84, x1=9.16, y0=2.39, y1=2.94,
-                 line=dict(width=0), fillcolor="#c5dcf7")
-    fig.add_shape(type="rect", x0=0.84, x1=9.16, y0=1.11, y1=1.66,
-                 line=dict(width=0), fillcolor="#c5dcf7")
-    # arrows
-    for x in [2.0, 4.2, 6.4, 8.1]:
-        fig.add_annotation(x=x+0.55, y=2.02, ax=x-0.1, ay=2.02,
-            xref="x", yref="y", axref="x", ayref="y",
-            showarrow=True, arrowhead=3, arrowsize=1.25, arrowwidth=3, arrowcolor="#d94b3d")
-    for x in [2.0, 4.2, 6.4, 8.1]:
-        fig.add_annotation(x=x-0.55, y=2.66, ax=x+0.1, ay=2.66,
-            xref="x", yref="y", axref="x", ayref="y",
-            showarrow=True, arrowhead=3, arrowsize=1.25, arrowwidth=3, arrowcolor="#2868c7")
-    # labels and nozzle markers
-    annotations = [
-        dict(x=0.75,y=3.28,text="<b>HOT INLET</b><br>80°C",showarrow=False,font=dict(color="#c33d32",size=11),xanchor="left"),
-        dict(x=9.25,y=1.95,text="<b>HOT OUTLET</b>",showarrow=False,font=dict(color="#c33d32",size=11),xanchor="left"),
-        dict(x=9.25,y=2.82,text="<b>COLD INLET</b><br>25°C",showarrow=False,font=dict(color="#2868c7",size=11),xanchor="left"),
-        dict(x=0.75,y=0.75,text="<b>COLD OUTLET</b>",showarrow=False,font=dict(color="#2868c7",size=11),xanchor="left"),
-        dict(x=5,y=2.05,text="INNER TUBE · HOT SIDE",showarrow=False,font=dict(color="#7e2f2a",size=10)),
-        dict(x=5,y=2.67,text="ANNULUS · COLD SIDE",showarrow=False,font=dict(color="#24518d",size=10)),
-        dict(x=5,y=0.28,text="COUNTER-CURRENT FLOW  ←  →",showarrow=False,font=dict(color="#64748b",size=10))
-    ]
-    fig.update_layout(
-        height=300, margin=dict(l=8,r=110,t=12,b=12),
-        xaxis=dict(range=[0,12],visible=False,fixedrange=True),
-        yaxis=dict(range=[0,3.6],visible=False,fixedrange=True),
-        plot_bgcolor="white", paper_bgcolor="white", showlegend=False
-    )
-    for a in annotations:
-        fig.add_annotation(**a)
-    return fig
+def exchanger_schematic(hot_temp=80, cold_temp=25):
+    """Stylised longitudinal schematic of a double-pipe counter-current exchanger."""
+    return f"""
+    <div style="background:#0b1424;border:1px solid #263b56;
+    border-radius:18px;padding:12px;overflow:hidden;">
+    <svg viewBox="0 0 1100 490" width="100%"
+    xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hx_bg" x2="0" y2="1">
+        <stop stop-color="#14253c"/><stop offset="1" stop-color="#091321"/>
+      </linearGradient>
+      <linearGradient id="hx_steel" x2="0" y2="1">
+        <stop stop-color="#9fb4ca"/><stop offset=".5" stop-color="#405671"/>
+        <stop offset="1" stop-color="#172a43"/>
+      </linearGradient>
+      <linearGradient id="hx_hot" x2="0" y2="1">
+        <stop stop-color="#ffb19a"/><stop offset=".5" stop-color="#f05245"/>
+        <stop offset="1" stop-color="#9f2637"/>
+      </linearGradient>
+      <linearGradient id="hx_cold" x2="0" y2="1">
+        <stop stop-color="#8be5ff"/><stop offset=".5" stop-color="#2688e8"/>
+        <stop offset="1" stop-color="#174a9b"/>
+      </linearGradient>
+      <marker id="hx_redArrow" markerWidth="9" markerHeight="9"
+      refX="7" refY="4" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" fill="#ff765f"/>
+      </marker>
+      <marker id="hx_blueArrow" markerWidth="9" markerHeight="9"
+      refX="7" refY="4" orient="auto">
+        <path d="M0 0 L8 4 L0 8 Z" fill="#56bdff"/>
+      </marker>
+    </defs>
+
+    <rect width="1100" height="490" rx="12" fill="url(#hx_bg)"/>
+    <g stroke="#7ca2c5" opacity=".07" stroke-width="1">
+      {''.join(f'<path d="M{x} 0 V490"/>' for x in range(30,1100,35))}
+      {''.join(f'<path d="M0 {y} H1100"/>' for y in range(20,490,35))}
+    </g>
+
+    <text x="35" y="42" fill="#e5f0ff" font-size="21"
+    font-weight="700" letter-spacing="2">THERMAL EQUIPMENT / HX-001</text>
+    <text x="36" y="66" fill="#7995b4" font-size="12"
+    letter-spacing="2">DOUBLE-PIPE · COUNTER-CURRENT · WATER / WATER</text>
+    <rect x="900" y="25" width="160" height="30" rx="15"
+    fill="#123b35" stroke="#267c69"/>
+    <circle cx="919" cy="40" r="5" fill="#45e0ad"/>
+    <text x="932" y="45" fill="#75e9c0" font-size="11"
+    font-weight="700">MODEL SCHEMATIC</text>
+
+    <!-- Outer pipe and annular cold-fluid region -->
+    <rect x="130" y="145" width="790" height="210" rx="12"
+    fill="url(#hx_steel)" stroke="#a9bfd4" stroke-width="3"/>
+    <rect x="142" y="157" width="766" height="186" rx="5"
+    fill="url(#hx_cold)" opacity=".48"/>
+
+    <!-- Inner tube wall and hot-fluid core -->
+    <rect x="130" y="218" width="790" height="64" rx="5"
+    fill="#9caec2" stroke="#d0deed" stroke-width="3"/>
+    <rect x="141" y="227" width="768" height="46" rx="3"
+    fill="url(#hx_hot)"/>
+
+    <!-- Hot fluid flows left to right -->
+    <g stroke="#ffb09a" stroke-width="4" fill="none"
+       marker-end="url(#hx_redArrow)">
+      <path d="M205 250 H290"/><path d="M365 250 H450"/>
+      <path d="M525 250 H610"/><path d="M685 250 H770"/>
+    </g>
+
+    <!-- Cold fluid flows right to left in the annulus -->
+    <g stroke="#9ce4ff" stroke-width="3.5" fill="none"
+       marker-end="url(#hx_blueArrow)">
+      <path d="M850 185 H770"/><path d="M680 185 H600"/>
+      <path d="M510 185 H430"/><path d="M850 315 H770"/>
+      <path d="M680 315 H600"/><path d="M510 315 H430"/>
+    </g>
+
+    <rect x="400" y="163" width="250" height="28" rx="14"
+    fill="#102e54" opacity=".9"/>
+    <text x="525" y="182" text-anchor="middle" fill="#bce7ff"
+    font-size="12" font-weight="700" letter-spacing="1">
+      COLD SIDE · ANNULUS</text>
+    <rect x="400" y="236" width="250" height="27" rx="13"
+    fill="#762e35" opacity=".8"/>
+    <text x="525" y="254" text-anchor="middle" fill="#ffe1d8"
+    font-size="12" font-weight="700" letter-spacing="1">
+      HOT SIDE · INNER TUBE</text>
+
+    <!-- Connections and port markers -->
+    <g stroke-width="2" fill="none">
+      <path d="M130 250 H65" stroke="#ff765f"/>
+      <path d="M920 250 H985" stroke="#ff765f"/>
+      <path d="M920 185 H985" stroke="#56bdff"/>
+      <path d="M130 315 H65" stroke="#56bdff"/>
+    </g>
+    <circle cx="130" cy="250" r="7" fill="#ff765f"/>
+    <circle cx="920" cy="250" r="7" fill="#ff765f"/>
+    <circle cx="920" cy="185" r="7" fill="#56bdff"/>
+    <circle cx="130" cy="315" r="7" fill="#56bdff"/>
+
+    <text x="45" y="110" fill="#ff927d" font-size="15"
+    font-weight="700">HOT INLET</text>
+    <text x="45" y="132" fill="#ffd1c8" font-size="14">
+      {hot_temp:.1f} °C</text>
+    <text x="990" y="225" fill="#ff927d" font-size="14"
+    font-weight="700">HOT OUTLET</text>
+    <text x="990" y="145" fill="#74caff" font-size="14"
+    font-weight="700">COLD INLET</text>
+    <text x="990" y="165" fill="#c3eaff" font-size="14">
+      {cold_temp:.1f} °C</text>
+    <text x="45" y="390" fill="#74caff" font-size="14"
+    font-weight="700">COLD OUTLET</text>
+
+    <path d="M145 405 H905" stroke="#7690ad"
+    stroke-width="1.5" stroke-dasharray="5 5"/>
+    <path d="M145 397 V413 M905 397 V413"
+    stroke="#7690ad" stroke-width="1.5"/>
+    <text x="525" y="429" fill="#9db1c8" font-size="12"
+    text-anchor="middle" letter-spacing="2">EXCHANGER LENGTH · L</text>
+
+    <circle cx="390" cy="462" r="5" fill="#ff765f"/>
+    <text x="402" y="466" fill="#d7e3f1" font-size="12">HOT FLUID →</text>
+    <circle cx="560" cy="462" r="5" fill="#56bdff"/>
+    <text x="572" y="466" fill="#d7e3f1" font-size="12">← COLD FLUID</text>
+    </svg></div>
+    """
 
 st.markdown('<div class="section-label">PROCESS CONFIGURATION</div>', unsafe_allow_html=True)
 top_a, top_b = st.columns([1.05, 1.5], gap="large")
@@ -166,7 +247,10 @@ with top_a:
 with top_b:
     st.markdown('<div class="panel">', unsafe_allow_html=True)
     st.markdown("**DOUBLE-PIPE COUNTER-CURRENT SCHEMATIC**")
-    st.plotly_chart(exchanger_schematic(), use_container_width=True, config={"displayModeBar": False})
+    st.markdown(
+        exchanger_schematic(hot_inlet, cold_inlet),
+        unsafe_allow_html=True
+    )
     st.markdown('</div>', unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------
