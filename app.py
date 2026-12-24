@@ -247,9 +247,11 @@ with top_a:
 with top_b:
     st.markdown('<div class="panel">', unsafe_allow_html=True)
     st.markdown("**DOUBLE-PIPE COUNTER-CURRENT SCHEMATIC**")
-    st.markdown(
+    import streamlit.components.v1 as components
+    components.html(
         exchanger_schematic(hot_inlet, cold_inlet),
-        unsafe_allow_html=True
+        height=520,
+        scrolling=False
     )
     st.markdown('</div>', unsafe_allow_html=True)
 
